@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module';
 import { DiscordModule } from './discord/discord.module';
 import { MeetingTrackerService } from './meeting/meeting-tracker.service';
 import { MeetingModule } from './meeting/meeting.module';
+import { AppController } from './app.controller';
 
 describe('HTTP API integration', () => {
   let app: INestApplication;
@@ -34,6 +35,7 @@ describe('HTTP API integration', () => {
         MeetingModule,
         DiscordModule,
       ],
+      controllers: [AppController],
     }).compile();
 
     app = moduleRef.createNestApplication();
@@ -48,6 +50,10 @@ describe('HTTP API integration', () => {
   });
 
   it('serves bot status and meeting reports over HTTP', async () => {
+    const healthRes = await fetch(`${baseUrl}/health`);
+    expect(healthRes.status).toBe(200);
+    await expect(healthRes.json()).resolves.toEqual({ status: 'ok' });
+
     const statusRes = await fetch(`${baseUrl}/bot/status`);
     expect(statusRes.status).toBe(200);
     const statusJson = (await statusRes.json()) as { connected: boolean };
